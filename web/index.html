@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LightRec • Подбор одежды</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap head">
+<strong class="brand"><svg viewBox="0 0 36 36" width="35" height="35" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#215646"/><path d="M15 12a3 3 0 1 1 4 2.8v1.3l10 7H7l11-7" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></svg>LightRec</strong>
+<nav><button data-tab="pick" class="on">Подбор</button><button data-tab="catalog">Каталог</button><button data-tab="math">Матрицы</button></nav>
+<div class="profile"><select id="u" aria-label="Профиль"></select><button id="plus" title="Новый профиль" aria-label="Новый профиль">+</button></div></div></header>
+<main class="wrap">
+<div class="top"><div><h1 id="title">Подбор одежды</h1><p id="subtitle"></p></div><a id="export" class="outline" href="/export">Скачать CSV ↓</a></div>
+<div id="error" role="alert" hidden></div>
+<section class="filters" id="controls">
+<label>Метод<select id="mode"><option value="hybrid">Гибридный</option><option value="user">User-Based</option><option value="item">Item-Based</option><option value="average">Среднее товара</option></select></label>
+<label>Соседей, k<input id="k" type="number" value="3" min="1" max="100"></label>
+<label>Порог товаров<input id="t" type="number" value="0.4" min="0" max="1" step="0.05"></label>
+<label>Категория<select id="cat"><option value="">Все категории</option></select></label>
+<label>Цена до, ₽<input type="number" min="0" id="budget" placeholder="Без ограничения"></label>
+<button id="reset" class="outline">Сбросить</button>
+</section>
+<section id="mathcontrols" hidden>
+<div class="filters"><label>Данные<select id="view">
+<option value="ratings">Оценки</option><option value="users">Сходство пользователей</option><option value="ud">Расстояния пользователей</option><option value="items">Сходство товаров</option><option value="id">Расстояния товаров</option><option value="groups">Кластеры</option><option value="sparse">Разреженные форматы</option>
+</select></label><label>Порог кластеризации<input type="number" id="cut" min="0" max="1" step="0.05" value="0.85"></label><label>Мин. среднее для сжатия<input type="number" id="min" min="0" max="5" step="0.1" value="0"></label></div></section>
+<div id="content" aria-live="polite"></div>
+</main>
+<dialog id="dialog"><button id="close" aria-label="Закрыть">×</button><div id="inside"></div></dialog>
+</body></html>
