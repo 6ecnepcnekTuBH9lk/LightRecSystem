@@ -1,4 +1,4 @@
-"""Математика LightRecSystem. Индексы внутри матриц начинаются с нуля."""
+"""Расчёт рекомендаций по матрице оценок."""
 from math import sqrt
 
 
@@ -28,7 +28,7 @@ def similarities(rows):
 
 
 def distances(sim):
-    # Для пустого профиля сходство принято равным 0, диагональ расстояний нулевая.
+    # Расстояние до самого себя равно нулю даже у пустого профиля.
     return [[0.0 if i == j else 1 - s for j, s in enumerate(row)]
             for i, row in enumerate(sim)]
 
@@ -71,7 +71,7 @@ def sparse(matrix):
 
 
 def restore(formats, n, m):
-    """Независимо восстановить каждое из трёх представлений."""
+    """Восстановить матрицу отдельно из COO, CSR и ELLPACK."""
     output = {}
     for name, data in formats.items():
         a = [[0] * m for _ in range(n)]
@@ -103,7 +103,7 @@ def confidence(first, second):
 
 
 def evidence(value):
-    # Учебная шкала: 3 нейтрально, крайняя оценка даёт максимум 0,8.
+    # Балл 3 нейтрален. При 1 и 5 вклад одного прогноза равен 0,8 по модулю.
     x = 0 if value is None else (value - 3) * 0.4
     return max(0, x), max(0, -x)
 

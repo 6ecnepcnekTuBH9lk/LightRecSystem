@@ -1,4 +1,4 @@
-"""Учебные данные. Каталог и профили вымышлены."""
+"""Данные для первого запуска и работа с SQLite. Все профили вымышлены."""
 from pathlib import Path
 import sqlite3
 
@@ -24,7 +24,7 @@ PRODUCTS = [
 ]
 NAMES = ["Иван", "Анна", "Максим", "Вера", "Олег", "Юлия",
          "Артём", "Мария", "Саша", "Дарья", "Павел", "Ирина", "Новый профиль"]
-# Индекс строки задаёт профиль, столбца - позицию в PRODUCTS. 0 = нет оценки.
+# Номер строки совпадает с индексом в NAMES, номер столбца с индексом в PRODUCTS. Ноль означает пропуск.
 RATINGS = [
     [5,5,4,4,0,5,0,1,0,3,0,0,0,0,0,0],
     [5,4,5,4,4,5,0,2,0,3,0,5,0,0,5,0],
@@ -72,7 +72,7 @@ def create(name, path=DB):
     with sqlite3.connect(path) as db:
         db.execute("BEGIN IMMEDIATE")
         if db.execute("SELECT COUNT(*) FROM profiles").fetchone()[0] >= 100:
-            raise ValueError("В учебной базе допускается до 100 профилей")
+            raise ValueError("Уже создано 100 профилей. Выберите существующий профиль.")
         try:
             return db.execute("INSERT INTO profiles(name) VALUES (?)", (name,)).lastrowid
         except sqlite3.IntegrityError:

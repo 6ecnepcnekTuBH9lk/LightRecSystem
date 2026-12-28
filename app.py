@@ -1,4 +1,4 @@
-"""Локальное веб-приложение. Запуск: python app.py"""
+"""Локальный сервер LightRecSystem."""
 import argparse
 import csv
 import io
@@ -49,7 +49,7 @@ class Handler(BaseHTTPRequestHandler):
                     or mode not in ("user", "item", "hybrid", "average")):
                 raise ValueError
         except (ValueError, OverflowError):
-            return self.reply({"error": "Недопустимые параметры подбора"}, status=400)
+            return self.reply({"error": "Проверьте профиль, пороги, число соседей и цену."}, status=400)
         model = Recommender(matrix)
         result = []
         for rec in model.rank(u, mode, k, t):

@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = x => String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const fmt = (x,n=2) => x == null ? '—' : x.toFixed(n).replace('.',',');
+const fmt = (x,n=2) => x == null ? 'нет данных' : x.toFixed(n).replace('.',',');
 const label = (type, i) => type + String(i+1).padStart(2,'0');
 const methods = {user:'User-Based',item:'Item-Based',average:'Среднее товара',hybrid:'Гибридный'};
 let tab='pick', data, u=0, request=0;
@@ -55,9 +55,9 @@ function art(color,kind){
 }
 function card(i,rec){
   const [name,cat,style,price,color,kind]=data.products[i], r=data.matrix[u][i];
-  const footer=rec ? `<div class="pair line"><span class="score">${fmt(rec.score)} / 5</span><button class="link" data-detail="${i}">Расчёт →</button></div>`:
+  const footer=rec ? `<div class="pair line"><span class="score">${fmt(rec.score)} / 5</span><button class="link" data-detail="${i}">Расчёт</button></div>`:
     `<div class="stars">${[1,2,3,4,5].map(v=>`<button data-rate="${v}" data-i="${i}" class="${v===r?'chosen':''}" aria-label="${name}: ${v}">${v}</button>`).join('')}${r?`<button class="remove" data-rate="0" data-i="${i}" title="Снять оценку">×</button>`:''}</div>`;
-  return `<article class="card"><div class="art" style="background:${color}21"><small>${label('P',i)}</small>${art(color, kind)}</div><div class="info"><div class="pair"><span class="muted">${style}</span><b>${price.toLocaleString('ru-RU')} ₽</b></div><h3>${name}</h3><span class="muted">${cat} · ${rec?methods[rec.source]:'Среднее: '+fmt(data.pop[i])}</span>${footer}</div></article>`;
+  return `<article class="card"><div class="art" style="background:${color}21"><small>${label('P',i)}</small>${art(color, kind)}</div><div class="info"><div class="pair"><span class="muted">${style}</span><b>${price.toLocaleString('ru-RU')} ₽</b></div><h3>${name}</h3><span class="muted">${cat} - ${rec?methods[rec.source]:'средний балл: '+fmt(data.pop[i])}</span>${footer}</div></article>`;
 }
 function grid(headers,rows){
   return '<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
@@ -66,40 +66,40 @@ function details(i){
   const r=data.results.find(x=>x.index===i);
   const people=r.people.map(([v,s,x])=>[esc(data.names[v]),fmt(s,4),x,fmt(data.avg[v],4),fmt(s*(x-data.avg[v]),4)]);
   const goods=r.goods.map(([j,s,x])=>[data.products[j][0],fmt(s,4),x,fmt(s*x,4)]);
-  $('inside').innerHTML=`<h2>${data.products[i][0]} · ${label('P',i)}</h2>
+  $('inside').innerHTML=`<h2>${data.products[i][0]} (${label('P',i)})</h2>
     <div class="summary"><div class="pair"><strong>${methods[r.source]}</strong><span class="score">${fmt(r.score,4)} / 5</span></div>
-    <p>${r.source==='average'?'Средняя оценка товара по всем профилям.':'Средняя оценка профиля: '+fmt(data.avg[u],4)}${r.source==='hybrid'?' · Среднее доступных прогнозов':''}</p></div>
-    <h3>User-Based · ${fmt(r.user,4)}</h3>
+    <p>${r.source==='average'?'Средняя оценка товара по всем профилям.':'Средний балл пользователя: '+fmt(data.avg[u],4)}${r.source==='hybrid'?(r.user!=null && r.item!=null ? '. Учтены оба прогноза.' : '. Доступен один прогноз.'):''}</p></div>
+    <h3>User-Based: ${fmt(r.user,4)}</h3>
     ${people.length?grid(['Профиль','Сходство','Балл','Среднее','Вклад'],people):'Подходящих соседей нет.'}
-    <h3>Item-Based · ${fmt(r.item,4)}</h3>
+    <h3>Item-Based: ${fmt(r.item,4)}</h3>
     ${goods.length?grid(['Товар','Сходство','Балл','Вклад'],goods):'Нет подходящих оценённых товаров.'}
-    <h3>Уверенность по двум методам</h3>
+    <h3>Коэффициент уверенности</h3>
     <p>МД = ${fmt(r.md,4)} &nbsp; МНД = ${fmt(r.mnd,4)} &nbsp; <b>КУ = ${fmt(r.ku,4)}</b></p>
-    <p class="small">КУ отражает поддержку рекомендации и не влияет на порядок выдачи.</p>`;
+    <p class="small">КУ рассчитывается отдельно и не меняет место товара в подборке.</p>`;
   $('dialog').showModal();
 }
 function matrices(){
   const a=data.analysis, view=$('view').value;
   const panel=(title,desc,body)=>`<section class="panel"><h2>${title}</h2><p>${desc}</p>${body}</section>`;
   if(view==='groups'){
-    return panel('Группы профилей: '+a.groups.length,'Одиночная связь. Пустые профили исключены. Порог задаёт минимальное сходство для связи двух профилей.',
-      a.groups.map((group,i)=>`<div class="row"><b>Группа ${i+1}</b><span>${group.map(v=>label('U',v)+' '+esc(data.names[v])).join(' · ')}</span></div>`).join(''));
+    return panel('Количество групп: '+a.groups.length,'В одну группу входят профили, связанные напрямую или через других пользователей. Профили без оценок в расчёт не входят.',
+      a.groups.map((group,i)=>`<div class="row"><b>Группа ${i+1}</b><span>${group.map(v=>label('U',v)+' '+esc(data.names[v])).join(', ')}</span></div>`).join(''));
   }
   if(view==='sparse'){
     const ids=a.retained_items.map(i=>label('P',i)), names=a.retained_users.map(i=>label('U',i));
-    return panel(`После отбора: ${names.length} × ${ids.length}`,`Пустые профили исключены. Индексы массивов начинаются с 0. Проверка восстановления: ${a.checked?'пройдена':'ошибка'}.`,
-      grid(['Профиль',...ids],a.filtered.map((r,v)=>[names[v],...r.map(x=>x||'·')])))+
+    return panel(`После отбора: ${names.length} × ${ids.length}`,`Показаны профили с оценками. Индексы в массивах начинаются с нуля. Проверка восстановления: ${a.checked?'пройдена':'ошибка'}.`,
+      grid(['Профиль',...ids],a.filtered.map((r,v)=>[names[v],...r.map(x=>x||'-')])))+
       Object.entries(a.formats).map(([key,obj])=>panel(key,'',Object.entries(obj).map(([k,v])=>`<b>${k}</b><pre>${JSON.stringify(v).replaceAll('],[','],\n[').replaceAll(',',', ')}</pre>`).join(''))).join('');
   }
   const ratings=view==='ratings', mat=ratings?data.matrix:a[view];
   const products=view==='items'||view==='id', distance=view==='ud'||view==='id';
   const title=ratings?'Матрица предпочтений':$('view').selectedOptions[0].text;
   const rows=mat.map((row,i)=>[products?label('P',i):label('U',i)+' '+esc(data.names[i]),...row.map(x=>{
-    if(!x && ratings) return '<span class="muted">·</span>';
+    if(!x && ratings) return '<span class="muted">-</span>';
     const value=ratings?x/5:x;
     return `<span style="display:block;border-radius:4px;background:rgba(61,155,108,${value*.32})">${ratings?x:fmt(x,2)}</span>`;
   })]);
-  return panel(title,ratings?'Строки — профили, столбцы — товары. Точка означает отсутствие оценки.':distance?'Расстояние = 1 − сходство. На диагонали стоят нули.':'Косинусное сходство. Для пустого вектора принято значение 0.',
+  return panel(title,ratings?'В строках указаны профили, в столбцах товары. Прочерк означает, что оценки пока нет.':distance?'Вне диагонали расстояние равно 1 - сходство. На диагонали стоят нули.':'Косинусное сходство. Для пустого вектора принято значение 0.',
     grid([products?'Товар':'Профиль',...mat[0].map((_,j)=>label(products||ratings?'P':'U',j))],rows));
 }
 function render(){
@@ -110,13 +110,13 @@ function render(){
   $('export').hidden=tab!=='pick';
   $('mathcontrols').hidden=tab!=='math';
   $('title').textContent={pick:'Подбор одежды',catalog:'Каталог',math:'Анализ матриц'}[tab];
-  $('subtitle').textContent=tab==='math'?`Профилей: ${data.names.length} · Товаров: ${data.products.length} · Оценок: ${data.matrix.flat().filter(Boolean).length}`:
-    `${data.names[u]} · Оценено: ${count} из ${data.products.length} · `+(tab==='pick'?'В подборке: '+data.results.length:'Поставьте оценку от 1 до 5. Нажмите ×, чтобы её убрать.');
+  $('subtitle').textContent=tab==='math'?`Профилей: ${data.names.length}, товаров: ${data.products.length}, оценок: ${data.matrix.flat().filter(Boolean).length}`:
+    `${data.names[u]}: оценено ${count} из ${data.products.length}. `+(tab==='pick'?'В подборке: '+data.results.length:'Поставьте оценку от 1 до 5. Нажмите ×, чтобы её убрать.');
   const out=$('content');
   if(tab==='math')out.innerHTML=matrices();
   else if(tab==='catalog')out.innerHTML='<div class="cards">'+data.products.map((_,i)=>card(i)).join('')+'</div>';
   else {
-    const cold=count?'':'<div class="notice">Пока нет оценок, показаны средние баллы товаров. Оцените несколько вещей в каталоге.</div>';
+    const cold=count?'':'<div class="notice">Пока товары отсортированы по среднему баллу. Оцените несколько вещей в каталоге, чтобы получить личную подборку.</div>';
     out.innerHTML=cold+(data.results.length?'<div class="cards">'+data.results.map(r=>card(r.index,r)).join('')+'</div>':
       '<div class="panel empty"><h2>Нет подходящих товаров</h2><p>Сбросьте фильтры или проверьте оценки в каталоге.</p></div>');
   }
